@@ -1,0 +1,89 @@
+<!-- templates/sales_analytics.html -->
+{% extends "base.html" %}
+
+{% block title %}Sales Analytics - StyleShop Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-chart-line me-2"></i>Sales Analytics</h2>
+</div>
+
+<!-- Period Filter -->
+<form method="GET" class="mb-4">
+    <div class="row g-2">
+        <div class="col-auto">
+            <select name="period" class="form-select" onchange="this.form.submit()">
+                <option value="month" {% if period == 'month' %}selected{% endif %}>Monthly</option>
+                <option value="week" {% if period == 'week' %}selected{% endif %}>Weekly</option>
+                <option value="day" {% if period == 'day' %}selected{% endif %}>Daily</option>
+            </select>
+        </div>
+    </div>
+</form>
+
+<!-- Sales Data Table -->
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="mb-3">Sales Overview</h5>
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        {% if period == 'month' %}
+                        <th>Month</th>
+                        {% elif period == 'week' %}
+                        <th>Week</th>
+                        {% else %}
+                        <th>Date</th>
+                        {% endif %}
+                        <th>Orders</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in sales_data %}
+                    <tr>
+                        {% if period == 'month' %}
+                        <td>{{ row['month'] }}</td>
+                        {% elif period == 'week' %}
+                        <td>{{ row['week'] }}</td>
+                        {% else %}
+                        <td>{{ row['date'] }}</td>
+                        {% endif %}
+                        <td>{{ row['order_count'] }}</td>
+                        <td>${{ "%.2f"|format(row['revenue'] or 0) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Top Products Table -->
+<div class="card">
+    <div class="card-body">
+        <h5 class="mb-3">Top Products</h5>
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Total Sold</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in top_products %}
+                    <tr>
+                        <td>{{ product['name'] }}</td>
+                        <td>{{ product['total_sold'] }}</td>
+                        <td>${{ "%.2f"|format(product['revenue'] or 0) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

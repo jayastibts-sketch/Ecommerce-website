@@ -1,0 +1,109 @@
+<!-- templates/catalog.html -->
+{% extends "base.html" %}
+
+{% block title %}Products - StyleShop{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; margin-top: 30px;">
+    <form action="{{ url_for('search') }}" method="get" autocomplete="off" style="position:relative; width: 100%; max-width: 400px; display: flex;">
+        <input type="text" name="q" id="search-input" placeholder="Search products..." class="form-control" style="width:100%;" />
+        <button type="submit" class="btn btn-primary" style="margin-left: 8px;">Search</button>
+        <div id="autocomplete-list" class="autocomplete-items" style="position:absolute;top:100%;left:0;right:0;z-index:1000;background:white;border:1px solid #ccc;"></div>
+    </form>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const input = document.getElementById('search-input');
+    const list = document.getElementById('autocomplete-list');
+    input.addEventListener('input', function() {
+        const q = input.value;
+        if (q.length < 1) {
+            list.innerHTML = '';
+            return;
+        }
+        fetch('/search_suggestions?q=' + encodeURIComponent(q))
+            .then(response => response.json())
+            .then(suggestions => {
+                list.innerHTML = '';
+                suggestions.forEach(s => {
+                    const item = document.createElement('div');
+                    item.textContent = s;
+                    item.style.cursor = 'pointer';
+                    item.onclick = function() {
+                        input.value = s;
+                        list.innerHTML = '';
+                    };
+                    list.appendChild(item);
+                });
+            });
+    });
+    document.addEventListener('click', function(e) {
+        if (e.target !== input) list.innerHTML = '';
+    });
+});
+</script>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Our Products</h2>
+    <div>
+        <div class="dropdown">
+            <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="categoryDropdown" data-bs-toggle="dropdown">
+                {% if selected_category %}
+                    {% for category in categories %}
+                        {% if category.id == selected_category %}
+                            {{ category.name }}
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    All Categories
+                {% endif %}
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{{ url_for('catalog') }}">All Categories</a></li>
+                {% for category in categories %}
+                <li><a class="dropdown-item" href="{{ url_for('catalog', category_id=category.id) }}">{{ category.name }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+    {% for product in products %}
+    <div class="col">
+        <div class="card h-100 product-card">
+            <img src="{{ product.image_url or '/static/images/placeholder.jpg' }}" class="card-img-top" alt="{{ product.name }}">
+            <div class="card-body">
+                <h5 class="card-title">{{ product.name }}</h5>
+                <p class="card-text text-muted">{{ product.description[:70] }}...</p>
+                <p class="fw-bold">₹{{ "%.2f"|format(product.price) }}</p>
+                {% if product.stock > 0 %}
+                    <span class="badge bg-success">In Stock ({{ product.stock }})</span>
+                {% else %}
+                    <span class="badge bg-danger">Out of Stock</span>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-white">
+                <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-outline-primary btn-sm">View Details</a>
+                {% if product.stock > 0 %}
+                <form action="{{ url_for('add_to_cart') }}" method="POST" class="d-inline">
+                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="btn btn-primary btn-sm ms-2">Add to Cart</button>
+                </form>
+                {% endif %}
+                {% if session.get('user_id') %}
+<a href="{{ url_for('add_to_wishlist', product_id=product.id) }}" class="btn btn-outline-danger btn-sm mt-2 w-100">
+    <i class="fas fa-heart"></i> Add to Wishlist
+</a>
+{% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">No products found in this category.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

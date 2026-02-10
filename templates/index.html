@@ -1,0 +1,99 @@
+<!-- templates/index.html -->
+{% extends "base.html" %}
+
+{% block title %}Home - StyleShop{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section bg-primary text-white py-5 mb-5 rounded">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold">Welcome to StyleShop</h1>
+                <p class="lead">Discover the latest trends and find everything you need at amazing prices.</p>
+                <a href="{{ url_for('catalog') }}" class="btn btn-light btn-lg">Shop Now</a>
+            </div>
+            <div class="col-lg-6">
+                <img src="{{ url_for('static', filename='images/hero001-oct2024-deliveringthefuture-pharmacy-standard-hero-v1-2000x1125-jpg80.jpeg') }}" alt="Delivering the Future" class="img-fluid rounded shadow">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="mb-5">
+    <h2 class="mb-4">Featured Products</h2>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+        {% for product in products %}
+        <div class="col">
+            <div class="card h-100 product-card">
+                <img src="{{ product.image_url or '/static/images/placeholder.jpg' }}" class="card-img-top" alt="{{ product.name }}">
+                <div class="card-body">
+                    <h5 class="card-title">{{ product.name }}</h5>
+                    <p class="card-text text-muted">{{ product.description[:50] }}...</p>
+                    <p class="fw-bold">₹{{ "%.2f"|format(product.price) }}</p>
+                </div>
+                <div class="card-footer bg-white">
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-outline-primary btn-sm">View Details</a>
+                    <form action="{{ url_for('add_to_cart') }}" method="POST" class="d-inline">
+                        <input type="hidden" name="product_id" value="{{ product.id }}">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn btn-primary btn-sm ms-2">Add to Cart</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+        <a href="{{ url_for('catalog') }}" class="btn btn-outline-primary">View All Products</a>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="mb-5">
+    <h2 class="mb-4">Shop by Category</h2>
+    <div class="row row-cols-1 row-cols-md-4 g-4">
+        {% for category in categories %}
+        <div class="col">
+            <div class="card category-card h-100">
+                <div class="card-body text-center">
+                    <h5 class="card-title">{{ category.name }}</h5>
+                    <p class="card-text">{{ category.description }}</p>
+                    <a href="{{ url_for('catalog', category_id=category.id) }}" class="btn btn-outline-primary">Browse</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="bg-light py-5 rounded">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-4">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-truck fa-3x text-primary"></i>
+                </div>
+                <h4>Free Shipping</h4>
+                <p>On all orders over ₹3000</p>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-undo fa-3x text-primary"></i>
+                </div>
+                <h4>Easy Returns</h4>
+                <p>30-day money back guarantee</p>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-headset fa-3x text-primary"></i>
+                </div>
+                <h4>24/7 Support</h4>
+                <p>Dedicated customer support</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

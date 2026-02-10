@@ -1,0 +1,112 @@
+<!-- templates/product_detail.html -->
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - StyleShop{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-md-6">
+        {# main image resolution with robust normalization #}
+        {% set default_src = url_for('static', filename='images/placeholder.jpg') %}
+        {% set img = product.image_url %}
+        {% if img %}
+            {% if img.startswith('http') %}
+                {% set src = img %}
+            {% elif img.startswith('/') %}
+                {% set src = img %}
+            {% elif img.startswith('static/') %}
+                {% set src = '/' + img %}
+            {% elif '/' in img %}
+                {% if img.startswith('images/') %}
+                    {% set src = url_for('static', filename=img) %}
+                {% else %}
+                    {% set src = '/' + img %}
+                {% endif %}
+            {% else %}
+                {% set src = url_for('static', filename='images/' ~ img) %}
+            {% endif %}
+        {% else %}
+            {% set src = default_src %}
+        {% endif %}
+        <img src="{{ src }}" class="img-fluid rounded" alt="{{ product.name }}">
+    </div>
+    <div class="col-md-6">
+        <h2>{{ product.name }}</h2>
+    <p class="text-muted">{{ product.description }}</p>
+    <h3 class="text-primary">₹{{ "%.2f"|format(product.price) }}</h3>
+        
+        {% if product.stock > 0 %}
+            <p class="text-success">In Stock ({{ product.stock }} available)</p>
+            
+            <form action="{{ url_for('add_to_cart') }}" method="POST" class="row g-3 align-items-center">
+                <input type="hidden" name="product_id" value="{{ product.id }}">
+                <div class="col-auto">
+                    <label for="quantity" class="col-form-label">Quantity:</label>
+                </div>
+                <div class="col-auto">
+                    <input type="number" class="form-control" name="quantity" value="1" min="1" max="{{ product.stock }}" id="quantity">
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">Add to Cart</button>
+                </div>
+                
+            </form>
+        {% else %}
+            <p class="text-danger">Out of Stock</p>
+            <button class="btn btn-secondary" disabled>Add to Cart</button>
+        {% endif %}
+        {% if session.get('user_id') %}
+<a href="{{ url_for('add_to_wishlist', product_id=product.id) }}" class="btn btn-outline-danger ms-2">
+    <i class="fas fa-heart"></i> Add to Wishlist
+</a>
+{% endif %}
+        <div class="mt-4">
+            <a href="{{ url_for('catalog') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Catalog
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Related Products Section -->
+<h3 class="mb-4">You might also like</h3>
+<div class="row row-cols-1 row-cols-md-4 g-4">
+    {% for related_product in related_products %}
+        <div class="col">
+            <div class="card h-100 product-card">
+                {# related image normalization #}
+                {% set rdefault = url_for('static', filename='images/placeholder.jpg') %}
+                {% set rimg = related_product.image_url %}
+                {% if rimg %}
+                    {% if rimg.startswith('http') %}
+                        {% set rsrc = rimg %}
+                    {% elif rimg.startswith('/') %}
+                        {% set rsrc = rimg %}
+                    {% elif rimg.startswith('static/') %}
+                        {% set rsrc = '/' + rimg %}
+                    {% elif '/' in rimg %}
+                        {% if rimg.startswith('images/') %}
+                            {% set rsrc = url_for('static', filename=rimg) %}
+                        {% else %}
+                            {% set rsrc = '/' + rimg %}
+                        {% endif %}
+                    {% else %}
+                        {% set rsrc = url_for('static', filename='images/' ~ rimg) %}
+                    {% endif %}
+                {% else %}
+                    {% set rsrc = rdefault %}
+                {% endif %}
+                <img src="{{ rsrc }}" class="card-img-top" alt="{{ related_product.name }}">
+                <div class="card-body">
+                    <h5 class="card-title">{{ related_product.name }}</h5>
+                    <p class="card-text text-muted">{{ related_product.description[:50] }}...</p>
+                    <p class="fw-bold">${{ "%.2f"|format(related_product.price) }}</p>
+                </div>
+                <div class="card-footer bg-white">
+                    <a href="{{ url_for('product_detail', product_id=related_product.id) }}" class="btn btn-outline-primary btn-sm">View Details</a>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

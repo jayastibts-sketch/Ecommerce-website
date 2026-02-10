@@ -1,0 +1,107 @@
+<!-- templates/invoice.html -->
+{% extends "base.html" %}
+
+{% block title %}Invoice #{{ order.id }} - StyleShop{% endblock %}
+
+{% block content %}
+<div class="invoice-container">
+    <div class="text-center mb-5">
+        <h2>Thank You for Your Order!</h2>
+        <p class="lead">Your order has been placed successfully. Here's your invoice.</p>
+    </div>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Order Details</h5>
+                    <p class="mb-0">Date: {{ order.order_date }}</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <strong>Status: </strong><span class="badge bg-success">Completed</span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h6>Shipping Address</h6>
+                    <p>
+                        {{ order.customer_name }}<br>
+                        {{ order.customer_email }}<br>
+                        {{ order.customer_address }}
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <h6>Payment Method</h6>
+                    <p>{{ order.payment_method }}</p>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Price (₹)</th>
+                            <th>Subtotal (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order_items %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>₹{{ "%.2f"|format(item.price) }}</td>
+                            <td>₹{{ "%.2f"|format(item.price * item.quantity) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
+                            <td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Tax (8%):</strong></td>
+                            <td>₹{{ "%.2f"|format(order.total_amount * 0.08) }}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Shipping:</strong></td>
+                            <td>
+                                {% if order.total_amount >= 3000 %}
+                                    Free
+                                {% else %}
+                                    ₹100.00
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                            <td>
+                                <strong>
+                                    ₹{{
+                                        "%.2f"|format(
+                                            order.total_amount +
+                                            (0 if order.total_amount >= 3000 else 100) +
+                                            (order.total_amount * 0.08)
+                                        )
+                                    }}
+                                </strong>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="text-center">
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Continue Shopping</a>
+        <button onclick="window.print()" class="btn btn-outline-secondary ms-2">
+            <i class="fas fa-print"></i> Print Invoice
+        </button>
+    </div>
+</div>
+{% endblock %}

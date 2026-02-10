@@ -1,0 +1,37 @@
+<!-- templates/edit_order.html -->
+{% extends "base.html" %}
+
+{% block title %}Edit Order Status - StyleShop Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h4>Edit Order Status</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="payment_status" class="form-label">Payment Status</label>
+                        <select class="form-select" id="payment_status" name="payment_status">
+                            <option value="Paid" {% if order['payment_status'] == 'Paid' %}selected{% endif %}>Paid</option>
+                            <option value="Pending" {% if order['payment_status'] == 'Pending' %}selected{% endif %}>Pending</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="delivery_status" class="form-label">Delivery Status</label>
+                        <select class="form-select" id="delivery_status" name="delivery_status">
+                            <option value="Not Delivered" {% if order['delivery_status'] == 'Not Delivered' %}selected{% endif %}>Not Delivered</option>
+                            <option value="Shipped" {% if order['delivery_status'] == 'Shipped' %}selected{% endif %}>Shipped</option>
+                            <option value="Delivered" {% if order['delivery_status'] == 'Delivered' %}selected{% endif %}>Delivered</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Status</button>
+                    <a href="{{ url_for('manage_orders') }}" class="btn btn-secondary ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,183 @@
+<!-- templates/purchase_history.html -->
+{% extends "base.html" %}
+
+{% block title %}Purchase History - StyleShop Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-history me-2"></i>Purchase History</h2>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">{{ total_orders }}</h5>
+                <p class="card-text">Total Orders</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">${{ "%.2f"|format(total_revenue) }}</h5>
+                <p class="card-text">Total Revenue</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">{{ pending_orders }}</h5>
+                <p class="card-text">Pending Orders</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">{{ delivered_count }}</h5>
+                <p class="card-text">Delivered Orders</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label">Time Period</label>
+                <select name="period" class="form-select" onchange="this.form.submit()">
+                    <option value="all" {% if period == 'all' %}selected{% endif %}>All Time</option>
+                    <option value="today" {% if period == 'today' %}selected{% endif %}>Today</option>
+                    <option value="week" {% if period == 'week' %}selected{% endif %}>This Week</option>
+                    <option value="month" {% if period == 'month' %}selected{% endif %}>This Month</option>
+                    <option value="year" {% if period == 'year' %}selected{% endif %}>This Year</option>
+                    <!-- Add month options -->
+                    {% for i in range(1, 13) %}
+                    <option value="month_{{ datetime.now().year }}-{{ '%02d' % i }}" 
+                            {% if period == 'month_' + datetime.now().year|string + '-' + '%02d'|format(i) %}selected{% endif %}>
+                        {{ datetime.now().year }}-{{ '%02d' % i }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Payment Status</label>
+                <select name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
+                    <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="Paid" {% if status_filter == 'Paid' %}selected{% endif %}>Paid</option>
+                </select>
+            </div>
+
+            <!-- New Delivery Status filter -->
+            <div class="col-md-2">
+                <label class="form-label">Delivery Status</label>
+                <select name="delivery" class="form-select" onchange="this.form.submit()">
+                    <option value="all" {% if delivery_filter == 'all' %}selected{% endif %}>All</option>
+                    <option value="Delivered" {% if delivery_filter == 'Delivered' %}selected{% endif %}>Delivered</option>
+                    <option value="Not Delivered" {% if delivery_filter == 'Not Delivered' %}selected{% endif %}>Not Delivered</option>
+                    <option value="Shipped" {% if delivery_filter == 'Shipped' %}selected{% endif %}>Shipped</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Search Customer</label>
+                <div class="input-group">
+                    <input type="text" name="search" class="form-control" placeholder="Customer name or email" value="{{ search_query }}">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <a href="{{ url_for('purchase_history') }}" class="btn btn-secondary w-100">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Orders Table -->
+<div class="card">
+    <div class="card-body">
+        {% if orders %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <!-- Removed Order ID column -->
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Amount</th>
+                        <th>Payment Status</th>
+                        <th>Delivery</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <!-- Removed Order ID cell -->
+                        <td>
+                            <div><strong>{{ order.customer_name }}</strong></div>
+                            <small class="text-muted">{{ order.customer_email }}</small>
+                        </td>
+                        <td>{{ order.order_date[:10] }}</td>
+                        <td>{{ order.item_count }}</td>
+                        <td>${{ "%.2f"|format(order.total_amount) }}</td>
+                        <td>
+                            {% if order.payment_status == 'Paid' %}
+                                <span class="badge bg-success">Paid</span>
+                            {% elif order.payment_status == 'Pending' %}
+                                <span class="badge bg-warning">Pending</span>
+                            {% elif order.payment_status %}
+                                <span class="badge bg-secondary">{{ order.payment_status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% set ds = order.delivery_status if order.delivery_status is defined else 'Not Delivered' %}
+                            {% if ds == 'Delivered' %}
+                                <span class="badge bg-success">Delivered</span>
+                            {% elif ds == 'Shipped' %}
+                                <span class="badge bg-info">Shipped</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ ds }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <!-- Inline form to allow admin to change delivery status quickly -->
+                            <form method="post" action="{{ url_for('update_order_status', order_id=order.id) }}" style="display:inline-block; min-width:160px;">
+                                <div class="input-group input-group-sm">
+                                    <select name="delivery_status" class="form-select form-select-sm" onchange="this.form.submit()">
+                                        <option value="Not Delivered" {% if ds == 'Not Delivered' %}selected{% endif %}>Not Delivered</option>
+                                        <option value="Shipped" {% if ds == 'Shipped' %}selected{% endif %}>Shipped</option>
+                                        <option value="Delivered" {% if ds == 'Delivered' %}selected{% endif %}>Delivered</option>
+                                    </select>
+                                    <!-- no submit button required because onchange submits -->
+                                </div>
+                            </form>
+
+                            <!-- Keep view/details button -->
+                            <a href="{{ url_for('order_details', order_id=order.id) }}" class="btn btn-sm btn-outline-primary ms-2">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+            <h4>No Orders Found</h4>
+            <p class="text-muted">No orders match your current filters.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

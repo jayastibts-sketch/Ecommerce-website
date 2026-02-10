@@ -1,0 +1,110 @@
+<!-- templates/order_details.html -->
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} - StyleShop Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-receipt me-2"></i>Order Details</h2>
+    <a href="{{ url_for('purchase_history') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back to History
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Order Items</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order_items %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="{{ item.image_url or '/static/images/placeholder.jpg' }}" 
+                                             class="img-thumbnail me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                        <div>
+                                            <strong>{{ item.name }}</strong>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>${{ "%.2f"|format(item.price) }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>${{ "%.2f"|format(item.price * item.quantity) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Order Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Order Date:</strong><br>
+                    {{ order.order_date }}
+                </div>
+                <div class="mb-3">
+                    <strong>Customer:</strong><br>
+                    {{ order.customer_name }}<br>
+                    {{ order.customer_email }}<br>
+                    {{ order.customer_address }}
+                </div>
+                <div class="mb-3">
+                    <strong>Payment Method:</strong><br>
+                    {{ order.payment_method }}
+                </div>
+                <div class="mb-3">
+                    <strong>Total Amount:</strong><br>
+                    <h4 class="text-primary">${{ "%.2f"|format(order.total_amount) }}</h4>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Update Status</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}">
+                    <div class="mb-3">
+                        <label class="form-label">Current Status:</label>
+                        <span class="badge 
+                            {% if order.payment_status == 'Pending' %}bg-warning
+                            {% elif order.payment_status == 'Paid' %}bg-success
+                            {% else %}bg-secondary{% endif %}">
+                            {{ order.payment_status }}
+                        </span>
+                    </div>
+                    <div class="mb-3">
+                        <label for="status" class="form-label">Change Status:</label>
+                        <select name="status" id="status" class="form-select" required>
+                            <option value="Pending" {% if order.payment_status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="Paid" {% if order.payment_status == 'Paid' %}selected{% endif %}>Paid</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Update Status</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
